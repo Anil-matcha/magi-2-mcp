@@ -12,6 +12,9 @@ class Magi2CatalogTests(unittest.TestCase):
                 "magi_2_text_to_video",
                 "magi_2_image_to_video",
                 "magi_2_reference_to_video",
+                "magi_2_spicy_text_to_video",
+                "magi_2_spicy_image_to_video",
+                "magi_2_spicy_reference_to_video",
                 "muapi_predict_result",
                 "muapi_account_balance",
             },
@@ -42,6 +45,15 @@ class Magi2CatalogTests(unittest.TestCase):
                 "magi_2_reference_to_video",
                 {"prompt": "x", "videos_list": ["https://e.com/v.mp4"] * 6},
             )
+
+    def test_spicy_endpoint_and_resolution(self):
+        endpoint, payload = build_request("magi_2_spicy_text_to_video", {"prompt": "x", "resolution": "720p"})
+        self.assertEqual(endpoint, "magi-2-spicy-text-to-video")
+        self.assertEqual(payload["resolution"], "720p")
+        with self.assertRaises(ValueError):
+            build_request("magi_2_spicy_image_to_video", {"prompt": "x"})
+        with self.assertRaises(ValueError):
+            build_request("magi_2_text_to_video", {"prompt": "x" * 8001, "resolution": "540p"})
 
 
 if __name__ == "__main__":

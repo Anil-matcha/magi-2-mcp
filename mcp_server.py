@@ -79,6 +79,9 @@ def _tool_name(tool: str | None, model: str | None) -> str:
         "magi-2-text-to-video": "magi_2_text_to_video",
         "magi-2-image-to-video": "magi_2_image_to_video",
         "magi-2-reference-to-video": "magi_2_reference_to_video",
+        "magi-2-spicy-text-to-video": "magi_2_spicy_text_to_video",
+        "magi-2-spicy-image-to-video": "magi_2_spicy_image_to_video",
+        "magi-2-spicy-reference-to-video": "magi_2_spicy_reference_to_video",
     }
     selected = aliases.get(selected, selected)
     if selected not in TOOL_BY_NAME:

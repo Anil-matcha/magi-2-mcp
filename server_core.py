@@ -80,6 +80,13 @@ def _generation_tool(
     }
 
 
+COMMON_RESOLUTION = {
+    "type": "string",
+    "description": "Output resolution. Price per second: $0.03 (540p), $0.06 (720p), $0.08 (1080p); spicy $0.0375, $0.075, $0.10.",
+    "enum": ["540p", "720p", "1080p"],
+    "default": "1080p",
+}
+
 COMMON_AUDIO = {
     "type": "boolean",
     "description": "Generate synchronized audio (dialogue, effects, music).",
@@ -105,6 +112,7 @@ TOOLS: list[dict[str, Any]] = [
         {
             "prompt": _string_schema("Detailed scene, subject, camera, lighting, and motion description."),
             "generate_audio": COMMON_AUDIO,
+            "resolution": COMMON_RESOLUTION,
             "aspect_ratio": COMMON_ASPECT,
             "duration": _duration_schema(),
             "seed": COMMON_SEED,
@@ -118,6 +126,7 @@ TOOLS: list[dict[str, Any]] = [
             "prompt": _string_schema("Motion and scene description for the input image."),
             "image_url": _string_schema("Public URL of the image to animate.", uri=True),
             "generate_audio": COMMON_AUDIO,
+            "resolution": COMMON_RESOLUTION,
             "aspect_ratio": COMMON_ASPECT,
             "duration": _duration_schema(),
             "seed": COMMON_SEED,
@@ -133,6 +142,7 @@ TOOLS: list[dict[str, Any]] = [
             "videos_list": _url_list_schema("Reference video URLs.", 5),
             "audios_list": _url_list_schema("Reference audio URLs.", 5),
             "generate_audio": COMMON_AUDIO,
+            "resolution": COMMON_RESOLUTION,
             "aspect_ratio": COMMON_ASPECT,
             "duration": _duration_schema(),
             "seed": COMMON_SEED,
@@ -176,6 +186,17 @@ ROUTES: dict[str, Route] = {
         _endpoint("MAGI2_REF_ENDPOINT", "magi-2-reference-to-video")
     ),
 }
+
+# Magi 2 Spicy: same inputs, relaxed moderation.
+SPICY_RULES = (
+    "Relaxed moderation. Sexual content involving minors is never allowed, and neither is "
+    "sexual content depicting a real person without their consent."
+)
+for _mode, _env in (("text", "T2V"), ("image", "I2V"), ("reference", "REF")):
+    _base = next(t for t in TOOLS if t["name"] == f"magi_2_{_mode}_to_video")
+    _name = f"magi_2_spicy_{_mode}_to_video"
+    TOOLS.append({**_base, "name": _name, "description": f"Magi 2 Spicy {_mode}-to-video. {SPICY_RULES}"})
+    ROUTES[_name] = Route(_endpoint(f"MAGI2_SPICY_{_env}_ENDPOINT", f"magi-2-spicy-{_mode}-to-video"))
 
 TOOL_BY_NAME = {tool["name"]: tool for tool in TOOLS}
 
@@ -231,7 +252,13 @@ def build_request(tool_name: str, arguments: dict[str, Any]) -> tuple[str, dict[
     if not isinstance(prompt, str) or not prompt.strip():
         raise ValueError("prompt is required")
 
-    if tool_name == "magi_2_image_to_video":
+    resolution = payload.get("resolution", "1080p")
+    if resolution not in ("540p", "720p", "1080p"):
+        raise ValueError("resolution must be 540p, 720p or 1080p")
+    if ("spicy" in tool_name or resolution != "1080p") and len(prompt) > 8000:
+        raise ValueError("prompt is limited to 8000 characters for spicy, 540p and 720p requests")
+
+    if tool_name.endswith("image_to_video"):
         image_url = payload.get("image_url")
         if not isinstance(image_url, str) or not image_url:
             raise ValueError("image_url is required")

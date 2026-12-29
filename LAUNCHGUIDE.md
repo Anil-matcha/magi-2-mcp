@@ -11,7 +11,7 @@
 
 ## Description
 
-This focused server exposes Magi 2 text-to-video, image-to-video, and reference-to-video generation through MuAPI, with 1080p output, generated audio and 4–30 second clips. It includes a standards-based local stdio transport plus an HTTP bridge with discovery, async prediction polling, and SSE status streaming.
+This focused server exposes Magi 2 text-to-video, image-to-video, and reference-to-video generation through MuAPI, plus Magi 2 Spicy variants, with 540p, 720p or 1080p output, generated audio and 4–30 second clips. It includes a standards-based local stdio transport plus an HTTP bridge with discovery, async prediction polling, and SSE status streaming.
 
 ## Setup
 
@@ -32,4 +32,4 @@ The stdio process reads `MUAPI_API_KEY` (or legacy `MUAPIAPP_API_KEY`) from its 
 
 ## Tool count
 
-Five tools: three Magi 2 generation tools, `muapi_predict_result`, and `muapi_account_balance`.
+Eight tools: three Magi 2 and three Magi 2 Spicy generation tools, `muapi_predict_result`, and `muapi_account_balance`.
